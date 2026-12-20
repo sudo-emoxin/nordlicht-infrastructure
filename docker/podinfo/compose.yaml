@@ -1,0 +1,16 @@
+services:
+  podinfo:
+    image: ghcr.io/stefanprodan/podinfo:latest
+    container_name: nordlicht-podinfo
+    restart: unless-stopped
+
+    ports:
+      - "${NORDLICHT_SERVER_IP:?Set NORDLICHT_SERVER_IP}:8080:9898"
+
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true

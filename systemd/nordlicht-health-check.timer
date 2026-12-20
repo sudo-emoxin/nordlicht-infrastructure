@@ -1,0 +1,10 @@
+[Unit]
+Description=Nordlicht GmbH Daily Health Check Timer
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+Unit=nordlicht-health-check.service
+
+[Install]
+WantedBy=timers.target

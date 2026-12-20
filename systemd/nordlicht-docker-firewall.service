@@ -1,0 +1,13 @@
+[Unit]
+Description=Nordlicht Docker Firewall Rules
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/default/nordlicht-docker-firewall
+ExecStart=/bin/sh -ec '/usr/sbin/iptables -C DOCKER-USER -i "$${NORDLICHT_INTERFACE:?}" -p tcp -m conntrack --ctorigdstport 8080 ! -s "$${NORDLICHT_ALLOWED_SUBNET:?}" -j DROP || /usr/sbin/iptables -I DOCKER-USER 1 -i "$${NORDLICHT_INTERFACE:?}" -p tcp -m conntrack --ctorigdstport 8080 ! -s "$${NORDLICHT_ALLOWED_SUBNET:?}" -j DROP'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,48 @@
+# ==========================================
+# Nordlicht GmbH
+# Enterprise Linux Infrastructure
+# Git Ignore Rules
+# ==========================================
+
+# Runtime and application data
+**/data/
+**/logs/
+*.log
+
+# Backup files
+backups/
+*.bak
+*.backup
+*.tar
+*.tar.gz
+
+# Environment files and secrets
+.env
+.env.*
+*.env
+*.env.*
+secrets/
+
+# Allow safe example environment files
+!.env.example
+!*.env.example
+
+# Private keys and certificates
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+authorized_keys
+
+# Runtime files
+*.pid
+*.sock
+*.tmp
+*.swp
+*~
+
+# Git and operating system files
+.DS_Store
+Thumbs.db

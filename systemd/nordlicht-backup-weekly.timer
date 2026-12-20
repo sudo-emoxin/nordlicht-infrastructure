@@ -1,0 +1,10 @@
+[Unit]
+Description=Nordlicht GmbH Weekly Backup Timer
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00
+Persistent=true
+Unit=nordlicht-backup-weekly.service
+
+[Install]
+WantedBy=timers.target

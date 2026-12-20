@@ -1,0 +1,14 @@
+[Unit]
+Description=Nordlicht GmbH Infrastructure Health Check
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+
+ExecStart=/usr/local/sbin/nordlicht/nordlicht-health-check.sh
+
+StandardOutput=journal
+StandardError=journal
