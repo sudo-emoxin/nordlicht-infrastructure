@@ -6,7 +6,7 @@ A self-directed portfolio lab demonstrating the design, deployment, hardening, o
 **Platform:** Ubuntu Server 26.04 LTS · VMware Workstation · x86-64  
 **Repository language:** English and German documentation
 
-[German README](README.de.md) · [Documentation index](docs/README.md) · [CV project descriptions (German)](docs/cv-project-descriptions.de.md)
+[German README](README.de.md) · [Documentation index](docs/README.md) · [Portfolio summary](docs/portfolio-summary.md) · [CV project descriptions (English)](docs/cv-project-descriptions.md) · [CV-Projektbeschreibungen (Deutsch)](docs/cv-project-descriptions.de.md)
 
 ## Project overview
 
