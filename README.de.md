@@ -6,7 +6,7 @@ Ein eigenständig durchgeführtes Portfolio-Laborprojekt zur Planung, Implementi
 **Plattform:** Ubuntu Server 26.04 LTS · VMware Workstation · x86-64  
 **Dokumentation:** Deutsch und Englisch
 
-[English README](README.md) · [Dokumentationsindex](docs/README.md) · [CV-Projektbeschreibungen](docs/cv-project-descriptions.de.md)
+[English README](README.md) · [Dokumentationsindex](docs/README.md) · [Projektzusammenfassung](docs/portfolio-summary.de.md) · [CV-Projektbeschreibungen (Deutsch)](docs/cv-project-descriptions.de.md) · [CV Project Descriptions (English)](docs/cv-project-descriptions.md)
 
 ## Projektübersicht
 
