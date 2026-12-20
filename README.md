@@ -1,264 +1,139 @@
 # Nordlicht GmbH – Enterprise Linux Server Infrastructure
 
-A practical enterprise-style Linux infrastructure project designed and implemented for a simulated small-to-medium-sized company.
+A self-directed portfolio lab demonstrating the design, deployment, hardening, operation, and documentation of a small-business Linux server environment.
 
-This project demonstrates practical Linux system administration, network services, access control, security hardening, backup automation, containerization, monitoring, and infrastructure documentation.
+**Target role:** Fachinformatiker für Systemintegration (Ausbildung)  
+**Platform:** Ubuntu Server 26.04 LTS · VMware Workstation · x86-64  
+**Repository language:** English and German documentation
 
-## Project Objectives
+[German README](README.de.md) · [Documentation index](docs/README.md) · [CV project descriptions (German)](docs/cv-project-descriptions.de.md)
 
-The goal is to design, deploy, secure, and maintain a reliable Linux server environment that reflects common responsibilities of an IT System Administrator.
+## Project overview
 
-Key objectives:
+The simulated Nordlicht GmbH environment provides internal network and infrastructure services. The project focuses on practical system administration, access control, network services, security hardening, backup automation, containers, monitoring, and operational documentation.
 
-- Linux server administration
-- Department-based users, groups, and permissions
-- Secure remote administration through SSH
-- Firewall configuration and intrusion prevention
-- Internal company web portal
-- Department-based file sharing
-- Automated backups and recovery testing
-- Container deployment and security
-- Infrastructure monitoring and health checks
-- Technical documentation and version control
+### Technology stack
 
-## Infrastructure Overview
-
-The environment is based on Ubuntu Server and provides services for a simulated company network.
-
-### Core Platform
-
-| Component | Implementation |
+| Area | Technologies |
 |---|---|
-| Operating System | Ubuntu Server 26.04 LTS |
-| Architecture | x86-64 |
-| Remote Administration | OpenSSH |
-| Firewall | UFW |
-| Intrusion Prevention | Fail2ban |
-| Web Server | Nginx |
-| File Server | Samba |
+| Server OS | Ubuntu Server 26.04 LTS |
+| Virtualization | VMware Workstation |
+| Remote administration | OpenSSH, Ed25519 |
+| Security | UFW, Fail2ban, unattended-upgrades, Linux permissions, ACLs |
+| Web service | Nginx |
+| File service | Samba |
 | Backup | Rsync, Bash, systemd timers |
-| Container Platform | Docker Engine |
-| Container Orchestration | Docker Compose |
-| Monitoring | Prometheus, Node Exporter, Grafana |
+| Containers | Docker Engine, Docker Compose |
+| Monitoring | Prometheus, Node Exporter, Grafana OSS |
 | Automation | Bash, systemd |
-| Version Control | Git |
+| Version control | Git, GitHub |
 
-### Infrastructure Services
+## Implemented capabilities
 
-| Service | Purpose |
-|---|---|
-| SSH | Secure remote administration |
-| Nginx | Internal company portal |
-| Samba | Department and shared file access |
-| Podinfo | Container deployment test application |
-| Node Exporter | Linux host metrics |
-| Prometheus | Metrics collection and storage |
-| Grafana | Infrastructure monitoring dashboards |
-| Backup Automation | Scheduled configuration and data backups |
-| Health Checks | Automated infrastructure status checks |
+- Created departmental users and groups with least-privilege access to HR, Finance, General, Shared, and backup directories.
+- Hardened SSH: Ed25519 key authentication, password authentication disabled, root login disabled, and restricted allowed users.
+- Configured UFW with default-deny inbound policy, Fail2ban SSH protection, and automatic security updates.
+- Deployed an internal Nginx company portal.
+- Deployed Samba departmental shares and tested Windows client authentication, file creation, and denied cross-department access.
+- Deployed Podinfo, Prometheus, and Node Exporter using Docker Compose and applied container hardening controls.
+- Installed Grafana natively and bound its web interface to localhost; administration access uses an SSH tunnel.
+- Automated daily and weekly local backups with logging, completion markers, locking, and retention handling.
+- Implemented a Bash health check scheduled by systemd; the recorded run completed with 19 PASS, 0 WARN, and 0 FAIL.
+- Produced technical documentation in English and German.
 
-Grafana is installed directly on Ubuntu Server. Prometheus and Node Exporter run as Docker containers.
+## Monitoring
 
-## Security Implementation
+Prometheus collects host metrics from Node Exporter and monitors its own endpoint. Grafana uses Prometheus as its data source. The dashboard is configured with six panels:
 
-Security controls implemented in the environment include:
+1. CPU usage
+2. RAM usage
+3. Root filesystem usage
+4. Network receive traffic
+5. Network transmit traffic
+6. System uptime
 
-- SSH public-key authentication
-- Root SSH login disabled
-- Password-based SSH authentication disabled
-- Restricted SSH user access
-- UFW default-deny incoming policy
-- Fail2ban SSH protection
-- Automatic security updates
-- Department-specific Linux groups
-- Restricted directory permissions
-- Default ACLs for shared resources
-- Samba guest access disabled
-- SMB2 minimum protocol
-- Docker containers configured with read-only filesystems where applicable
-- Dropped Linux capabilities
-- `no-new-privileges` security option
-- Monitoring interfaces restricted to localhost
-- Docker application access restricted to the intended network through a dedicated firewall rule
+Prometheus is bound to `127.0.0.1:9090`; Grafana is bound to `127.0.0.1:3000`. Grafana is accessed through an SSH tunnel rather than being exposed directly to the lab network.
 
-## Backup and Recovery
+## Security and access boundaries
 
-The backup system uses Bash and Rsync to protect selected infrastructure data and configuration directories.
+| Service | Access | Boundary |
+|---|---|---|
+| SSH | TCP 22 | Ed25519 key authentication |
+| Nginx | TCP 80 | Internal lab network |
+| Samba | TCP 139/445, UDP 137/138 | Restricted to VMware NAT subnet |
+| Podinfo | TCP 8080 | Bound to server IPv4 and restricted with a persistent `DOCKER-USER` rule |
+| Prometheus | TCP 9090 | Host loopback only |
+| Grafana | TCP 3000 | Host loopback only; SSH tunnel |
+| Node Exporter | TCP 9100 | Internal Docker network; no host port published |
 
-Features:
+## Backup and recovery
 
-- Daily backups
-- Weekly backups
-- Timestamped backup directories
-- Backup completion markers
-- Logging
-- Concurrent execution protection using `flock`
-- Retention policies
-- Automated scheduling through systemd timers
-- File-level restore verification
+The backup scripts protect selected company data and configuration paths, including Samba, Nginx, SSH, UFW, Fail2ban, and the Nordlicht data tree.
 
-The backup process excludes its own backup directory to prevent recursive backups.
+- Daily backup: 02:00 UTC; retention target: 7 complete backups.
+- Weekly backup: Sunday 03:00 UTC; retention target: 4 complete backups.
+- systemd timers use persistent scheduling.
+- A file-level restore test was completed successfully.
 
-Backups contain sensitive system configuration and must remain outside the public Git repository.
+**Scope limitation:** Backups are stored locally on the same server. Off-site replication and a full disaster-recovery rebuild were not implemented. Retention overflow behavior was not separately stress-tested.
 
-The implementation uses local backups. Off-site replication and a complete disaster recovery test are outside the current project scope.
+## Validation
 
-## Monitoring and Health Checks
+The project was verified through SSH authentication, firewall and service checks, Windows-to-Samba access tests, departmental access-denial tests, Docker deployment checks, Prometheus target and datasource checks, backup execution, file-level restore testing, reboot checks, Bash syntax validation, Docker Compose validation, and systemd unit validation.
 
-Prometheus collects metrics from Node Exporter and its own monitoring endpoint.
+The recorded automated health-check run reported **19 PASS · 0 WARN · 0 FAIL**. These results describe the environment at the time of that run.
 
-Grafana provides a dashboard for infrastructure visibility.
-
-The monitoring design includes:
-
-- CPU utilization
-- Memory utilization
-- Root filesystem usage
-- Network receive traffic
-- Network transmit traffic
-- System uptime
-
-A Bash health-check script verifies:
-
-- Critical system services
-- Docker container status
-- Disk usage
-- Memory usage
-- Backup availability
-- Firewall status
-- Prometheus health
-
-Health-check results are recorded in the systemd journal.
-
-## Repository Structure
+## Repository structure
 
 ```text
-nordlicht-infrastructure/
+.
 ├── docker/
 │   ├── monitoring/
-│   │   ├── compose.yaml
-│   │   └── prometheus/
-│   │       └── prometheus.yml
 │   └── podinfo/
-│       └── compose.yaml
 ├── docs/
-│   ├── architecture.md
-│   ├── architecture.de.md
-│   ├── backup-recovery.md
-│   ├── backup-recovery.de.md
-│   ├── configuration-reference.md
-│   ├── configuration-reference.de.md
-│   ├── operations-maintenance.md
-│   ├── operations-maintenance.de.md
-│   ├── security.md
-│   ├── security.de.md
-│   ├── testing-report.md
-│   ├── testing-report.de.md
-│   ├── troubleshooting.md
-│   └── troubleshooting.de.md
+│   ├── README.md
+│   ├── architecture*.md
+│   ├── backup-recovery*.md
+│   ├── configuration-reference*.md
+│   ├── cv-project-descriptions*.md
+│   ├── infrastructure-architecture.md
+│   ├── operations-maintenance*.md
+│   ├── portfolio-summary*.md
+│   ├── security*.md
+│   ├── testing-report*.md
+│   └── troubleshooting*.md
 ├── scripts/
-│   ├── nordlicht-backup.sh
-│   └── nordlicht-health-check.sh
 ├── systemd/
-│   ├── nordlicht-backup-daily.service
-│   ├── nordlicht-backup-daily.timer
-│   ├── nordlicht-backup-weekly.service
-│   ├── nordlicht-backup-weekly.timer
-│   ├── nordlicht-docker-firewall.service
-│   ├── nordlicht-docker-firewall.env.example
-│   ├── nordlicht-health-check.service
-│   └── nordlicht-health-check.timer
 ├── .env.example
 ├── .gitignore
 ├── README.md
 └── README.de.md
 ```
 
-## Configuration and Deployment
-
-Environment-specific values are intentionally kept outside the repository.
-
-### Podinfo
-
-1. Copy `.env.example` to `.env`.
-2. Set `NORDLICHT_SERVER_IP` to the server's actual IPv4 address.
-3. Validate and deploy:
-
-```bash
-docker compose --env-file .env -f docker/podinfo/compose.yaml config
-docker compose --env-file .env -f docker/podinfo/compose.yaml up -d
-```
-
-### Docker Firewall
-
-1. Create `/etc/default/nordlicht-docker-firewall` using the example file in `systemd/`.
-2. Set the actual network interface and permitted subnet.
-3. Install the systemd service:
-
-```bash
-sudo install -m 644 systemd/nordlicht-docker-firewall.service \
-  /etc/systemd/system/nordlicht-docker-firewall.service
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now nordlicht-docker-firewall.service
-```
-
-Review all example values and deployment settings before use.
-
-The monitoring Compose configuration and Prometheus configuration are located under `docker/monitoring/`.
-
-Grafana is managed separately through the native `grafana-server` systemd service.
-
-## Validation and Testing
-
-The infrastructure has been tested through:
-
-- Service availability checks
-- Network connectivity tests
-- Department access-control tests
-- Windows-to-Samba file access tests
-- Docker container deployment tests
-- Prometheus monitoring queries
-- Backup execution and verification
-- File-level restore testing
-- Server reboot and service recovery testing
-- Bash syntax validation
-- Docker Compose configuration validation
-- systemd unit validation
-
-The automated health check completed successfully with:
-
-- **19 PASS**
-- **0 WARN**
-- **0 FAIL**
-
-These results represent the environment's state at the time of testing.
-
-The complete Grafana dashboard visual review remains part of the final project verification.
-
-## Scope and Limitations
-
-This repository contains selected configuration files, automation scripts, deployment definitions, and documentation from the project.
-
-It does not contain:
-
-- Private SSH keys
-- Passwords or credentials
-- Actual backup archives
-- Runtime monitoring data
-- Grafana's internal database
-- Environment-specific private configuration files
-
-This project is a laboratory implementation intended to demonstrate practical infrastructure administration skills. It is not presented as a fully redundant production environment.
-
 ## Documentation
 
-Technical documentation is available in English and German under `docs/`.
+Start with the [documentation index](docs/README.md). It links to the English and German project summaries, architecture, security, backup and recovery, testing, operations, troubleshooting, configuration reference, and CV descriptions.
 
-It covers architecture, security, backup and recovery, testing, operations and maintenance, troubleshooting, and configuration references.
+Key documents:
+- [Portfolio summary](docs/portfolio-summary.md)
+- [Infrastructure architecture diagram](docs/infrastructure-architecture.md)
+- [Security design](docs/security.md)
+- [Testing report](docs/testing-report.md)
+- [German CV project descriptions](docs/cv-project-descriptions.de.md)
 
-## Author
+## Deployment notes
 
-**Nordlicht GmbH – Enterprise Linux Server Infrastructure**
+The repository contains portable examples, not the live server's private configuration. Before deployment, replace example network values and review all paths and firewall settings.
 
-A practical portfolio project focused on Linux system administration, infrastructure security, automation, and monitoring.
+- Podinfo uses `.env.example`; set `NORDLICHT_SERVER_IP` in a local, untracked `.env`.
+- The Docker firewall service requires `/etc/default/nordlicht-docker-firewall` to be created from the example and adjusted to the target interface and allowed subnet.
+- Grafana is installed and managed separately through the native `grafana-server` systemd service.
+- Do not commit credentials, private keys, live environment files, or backup archives.
+
+## Scope and limitations
+
+This is a single-server portfolio lab on VMware Workstation with a private NAT network. It is not a redundant, multi-server, or production high-availability deployment. Backups are local, and the restore test was file-level rather than a full disaster-recovery exercise. See the [testing report](docs/testing-report.md) for the documented verification scope.
+
+## Related project
+
+The companion Cisco networking portfolio project is available at [Nordlicht GmbH – Enterprise Network](https://github.com/HNDRX021/Nordlicht-GmbH-Enterprise-Network).
